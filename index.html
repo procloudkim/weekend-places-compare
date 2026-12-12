@@ -70,8 +70,15 @@ button[aria-pressed="true"],button[aria-selected="true"]{background:var(--fg);co
   .pane[hidden]{display:none}
 }
 
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.75rem;padding:0;margin:0 0 .5rem;list-style:none}
+.stats li{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;text-align:center;display:grid}
+.stats b{font-size:1.6rem;background:linear-gradient(90deg,var(--claude),var(--codex));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats .vs{font-size:.9rem;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+.stats li>span{color:var(--muted);font-size:.9rem}
+.note{color:var(--muted);font-size:.85rem;margin:0 0 1rem}
 section.compare{max-width:60rem;margin:3rem auto 0}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1rem;overflow:hidden}
+tbody th{white-space:nowrap}
 th,td{padding:.6rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 thead th:nth-child(2){color:var(--claude)} thead th:nth-child(3){color:var(--codex)}
 .scroll{overflow-x:auto}
@@ -143,16 +150,25 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;padding:2rem 1rem}
 
   <section class="compare" aria-labelledby="cmp-h">
     <h2 id="cmp-h">무엇이 달랐나</h2>
+  <ul class="stats" aria-label="숫자로 보기">
+    <li><b>27 <span class="vs">vs</span> 15</b><span>여행지</span></li>
+    <li><b>3 <span class="vs">vs</span> 2</b><span>실내 장소</span></li>
+    <li><b>13 <span class="vs">vs</span> 11</b><span>main 커밋</span></li>
+    <li><b>5 <span class="vs">vs</span> 5</b><span>PR</span></li>
+  </ul>
+    <p class="note">왼쪽 숫자가 Claude, 오른쪽이 Codex입니다.</p>
     <div class="scroll">
     <table>
       <thead><tr><th scope="col">실습</th><th scope="col">Claude</th><th scope="col">Codex</th></tr></thead>
       <tbody>
-        <tr><th scope="row">1 작업 이력</th><td>TODO</td><td>TODO</td></tr>
-        <tr><th scope="row">2 저장소</th><td>커밋 2개 공개 저장소에 올림, 내려받은 사본과 이력 같음</td><td>커밋 2개 공개 저장소에 올림, 내려받은 사본과 이력 같음</td></tr>
-        <tr><th scope="row">3 공개 주소</th><td>TODO</td><td>TODO</td></tr>
-        <tr><th scope="row">4 이슈</th><td>TODO</td><td>TODO</td></tr>
-        <tr><th scope="row">5 브랜치·PR</th><td>TODO</td><td>TODO</td></tr>
-        <tr><th scope="row">7 자동 검사</th><td>TODO</td><td>TODO</td></tr>
+        <tr><th scope="row">1 작업 이력</th><td>「첫 화면」 → 「소개 문장 말투 바꾸기」</td><td>「첫 화면」 → 「첫 화면 소개 문장을 여행 유튜브 말투로 변경」</td></tr>
+        <tr><th scope="row">2 저장소</th><td>공개 저장소에 올리고, 내려받은 사본과 이력 같음</td><td>공개 저장소에 올리고, 내려받은 사본과 이력 같음</td></tr>
+        <tr><th scope="row">3 공개 주소</th><td>Pages 배포 성공</td><td>Pages 배포 성공</td></tr>
+        <tr><th scope="row">4 이슈</th><td>#1 제주 버그 · #2 실내만 · #3 사진 · #4 말투 통일</td><td>#1 제주 버그 · #2 실내만 · #3 사진 · #4 말투 적용</td></tr>
+        <tr><th scope="row">5 브랜치·PR</th><td><code>fix/jeju-places</code> 「제주 장소 추가」 병합</td><td><code>fix/jeju-places</code> 「제주를 선택하면 대표 여행지 3곳 표시」 병합</td></tr>
+        <tr><th scope="row">6 동시 개발</th><td>실내만·사진 PR 병합, 색 바꾸기(청록) PR은 열어 둠</td><td>실내만·사진 PR 병합, 색 바꾸기(포레스트 그린) PR은 열어 둠</td></tr>
+        <tr><th scope="row">7 자동 검사</th><td><code>check-data.yml</code> + Python 검사 스크립트, 통과·병합</td><td><code>places.yml</code> + Node 검사 스크립트(데이터와 이미지까지), 통과</td></tr>
+        <tr><th scope="row">사진 출처</th><td>위키미디어 공용 27장</td><td>한국관광공사(visitkorea) 15장</td></tr>
       </tbody>
     </table>
     </div>
