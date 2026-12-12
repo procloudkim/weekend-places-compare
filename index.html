@@ -76,6 +76,15 @@ button[aria-pressed="true"],button[aria-selected="true"]{background:var(--fg);co
 .stats .vs{font-size:.9rem;color:var(--muted);-webkit-text-fill-color:var(--muted)}
 .stats li>span{color:var(--muted);font-size:.9rem}
 .note{color:var(--muted);font-size:.85rem;margin:0 0 1rem}
+.diff{max-width:72rem;margin:0 auto 2rem;padding:0}
+.diff h2{text-align:center;font-size:1.2rem;margin:0 0 .25rem}
+.diff>p{text-align:center;color:var(--muted);font-size:.9rem;margin:0 0 1rem}
+.diff ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr));gap:.75rem;padding:0;margin:0;list-style:none}
+.diff li{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.9rem 1rem;display:grid;gap:.35rem}
+.diff li>b{font-size:.85rem;color:var(--muted);font-weight:600}
+.diff .c,.diff .x{display:flex;gap:.5rem;align-items:baseline}
+.diff .c::before,.diff .x::before{content:"";flex:none;width:.6rem;height:.6rem;border-radius:50%;translate:0 -.05rem}
+.diff .c::before{background:var(--claude)} .diff .x::before{background:var(--codex)}
 section.compare{max-width:60rem;margin:3rem auto 0}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1rem;overflow:hidden}
 tbody th{white-space:nowrap}
@@ -107,6 +116,17 @@ footer{color:var(--muted);text-align:center;font-size:.85rem;padding:2rem 1rem}
 </header>
 
 <main>
+  <section class="diff" aria-labelledby="diff-h">
+    <h2 id="diff-h">같은 지시, 갈린 곳</h2>
+    <p>앱 제목·색·이슈 순서는 교재가 정했습니다. 교재가 비워 둔 곳에서 두 모델이 이렇게 갈렸습니다.</p>
+    <ul>
+      <li><b>여행지 수</b><span class="c">Claude 27곳</span><span class="x">Codex 15곳</span></li>
+      <li><b>사진 출처</b><span class="c">위키미디어 공용</span><span class="x">한국관광공사</span></li>
+      <li><b>검사 스크립트</b><span class="c">Python</span><span class="x">Node</span></li>
+      <li><b>스스로 고른 검사 규칙</b><span class="c">지역 이름이 목록 안에 있는지</span><span class="x">설명이 30자 이내인지</span></li>
+      <li><b>main 보호 규칙</b><span class="c">직접 켬 → main 직접 push 막힘</span><span class="x">안내만 함 → main 직접 push 들어감</span></li>
+    </ul>
+  </section>
   <div class="stage" id="stage">
     <div class="toolbar" role="group" aria-label="화면 나누기">
       <button type="button" data-layout="both" aria-pressed="true">반반</button>
