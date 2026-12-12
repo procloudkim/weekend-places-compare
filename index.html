@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주말 어디갈까 — Claude vs Codex</title>
+<meta name="description" content="같은 교재 문장을 두 AI에 똑같이 주고 따로 만든 여행 앱 두 개를 나란히 비교합니다.">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(oklch(98% .01 250), oklch(17% .02 265));
+  --fg: light-dark(oklch(22% .02 265), oklch(95% .01 250));
+  --muted: light-dark(oklch(45% .02 265), oklch(75% .02 250));
+  --card: light-dark(oklch(100% 0 0 / .8), oklch(24% .03 265 / .8));
+  --line: light-dark(oklch(85% .02 265), oklch(38% .03 265));
+  --claude: oklch(62% .16 45);   /* 주황 계열 */
+  --codex: oklch(58% .16 255);   /* 파랑 계열 */
+  --focus: light-dark(oklch(45% .2 300), oklch(80% .15 300));
+  --split: 50%;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:5rem}
+body{margin:0;font:16px/1.6 system-ui,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--fg);
+  background:
+    radial-gradient(60rem 30rem at 0% -10%, color-mix(in oklch, var(--claude) 28%, transparent), transparent 70%),
+    radial-gradient(60rem 30rem at 100% -10%, color-mix(in oklch, var(--codex) 28%, transparent), transparent 70%),
+    var(--bg);
+  min-height:100dvh}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;z-index:9;background:var(--bg);padding:.5rem 1rem}
+
+header{padding:2.5rem 1.25rem 1rem;max-width:72rem;margin:auto;text-align:center}
+h1{margin:.25rem 0;font-size:clamp(1.8rem,5vw,3.2rem);line-height:1.15;letter-spacing:-.02em}
+h1 .c{color:var(--claude)} h1 .x{color:var(--codex)}
+.lead{color:var(--muted);margin:.5rem auto 1rem;max-width:40rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px);padding:.25rem .75rem;border-radius:999px;font-size:.9rem}
+
+main{max-width:96rem;margin:auto;padding:0 1rem 3rem}
+.stage{container-type:inline-size}
+.toolbar{display:flex;gap:.5rem;justify-content:center;margin:.5rem 0 1rem;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem 1rem;cursor:pointer}
+button[aria-pressed="true"],button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+
+.tabs{display:none}
+.panes{display:grid;grid-template-columns:minmax(0,var(--split)) .75rem minmax(0,1fr);height:min(80dvh,56rem)}
+.pane{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:1.25rem;overflow:hidden;background:var(--card);
+  box-shadow:0 1.5rem 3rem -1.5rem color-mix(in oklch, var(--tone) 60%, transparent)}
+.pane[data-tool="claude"]{--tone:var(--claude)} .pane[data-tool="codex"]{--tone:var(--codex)}
+.pane header{all:unset;display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg, color-mix(in oklch, var(--tone) 22%, transparent), transparent)}
+.pane h2{margin:0;font-size:1.05rem}
+.pane .meta{color:var(--muted);font-size:.85rem}
+.pane .links{margin-left:auto;display:flex;gap:.75rem;font-size:.85rem;white-space:nowrap}
+.pane iframe{flex:1;width:100%;border:0;background:#fff}
+.sep{cursor:col-resize;display:grid;place-items:center;touch-action:none}
+.sep::before{content:"";width:.3rem;height:3rem;border-radius:1rem;background:var(--line)}
+.sep:hover::before,.sep:focus-visible::before{background:var(--focus)}
+.panes.only-left{grid-template-columns:1fr 0 0}.panes.only-left>:not(:first-child){display:none}
+.panes.only-right{grid-template-columns:0 0 1fr}.panes.only-right>:not(:last-child){display:none}
+.dragging iframe{pointer-events:none} /* 드래그 중 iframe이 포인터를 가로채지 않게 */
+
+@container (max-width: 48rem){
+  .toolbar{display:none}
+  .tabs{display:flex;gap:.5rem;justify-content:center;margin-bottom:1rem}
+  .panes,.panes.only-left,.panes.only-right{display:block;height:auto}
+  .sep{display:none}
+  .pane{height:78dvh}
+  .pane[hidden]{display:none}
+}
+
+section.compare{max-width:60rem;margin:3rem auto 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:1rem;overflow:hidden}
+th,td{padding:.6rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th:nth-child(2){color:var(--claude)} thead th:nth-child(3){color:var(--codex)}
+.scroll{overflow-x:auto}
+footer{color:var(--muted);text-align:center;font-size:.85rem;padding:2rem 1rem}
+
+@media (prefers-reduced-motion: no-preference){
+  .pane{transition:box-shadow .3s}
+  @supports (animation-timeline: view()){
+    .compare tr{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+    @keyframes rise{from{opacity:0;translate:0 1rem}}
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">비교 화면으로 건너뛰기</a>
+<header>
+  <p class="lead" style="margin:0">바이브 코딩의 빈칸 · 3회차 실습</p>
+  <h1>주말 어디갈까<br><span class="c">Claude</span> vs <span class="x">Codex</span></h1>
+  <p class="lead">같은 교재 문장을 같은 순서로 두 AI에 주고, 각자 따로 만든 앱입니다.</p>
+  <ul class="chips" aria-label="비교 조건">
+    <li>Claude Code · Opus 5.5 · medium</li>
+    <li>Codex CLI · GPT-6.3-Astra · medium</li>
+    <li>같은 지시 · 같은 순서</li>
+  </ul>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <div class="toolbar" role="group" aria-label="화면 나누기">
+      <button type="button" data-layout="both" aria-pressed="true">반반</button>
+      <button type="button" data-layout="only-left" aria-pressed="false">Claude만</button>
+      <button type="button" data-layout="only-right" aria-pressed="false">Codex만</button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="앱 고르기">
+      <button type="button" role="tab" id="tab-claude" aria-controls="pane-claude" aria-selected="true">Claude</button>
+      <button type="button" role="tab" id="tab-codex" aria-controls="pane-codex" aria-selected="false" tabindex="-1">Codex</button>
+    </div>
+
+    <div class="panes" id="panes">
+      <article class="pane" data-tool="claude" id="pane-claude" role="tabpanel" aria-labelledby="tab-claude">
+        <header>
+          <div><h2>Claude</h2><div class="meta">Opus 5.5 · medium</div></div>
+          <div class="links">
+            <a href="https://procloudkim.github.io/weekend-places-claude/" target="_blank" rel="noopener">새 창 ↗</a>
+            <a href="https://github.com/procloudkim/weekend-places-claude" target="_blank" rel="noopener">저장소 ↗</a>
+          </div>
+        </header>
+        <iframe title="Claude가 만든 주말 어디갈까 앱" sandbox="allow-scripts" loading="lazy"
+          src="https://procloudkim.github.io/weekend-places-claude/"></iframe>
+      </article>
+
+      <div class="sep" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="pane-claude"
+        aria-label="두 화면 크기 조절" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50"></div>
+
+      <article class="pane" data-tool="codex" id="pane-codex" role="tabpanel" aria-labelledby="tab-codex">
+        <header>
+          <div><h2>Codex</h2><div class="meta">GPT-6.3-Astra · medium</div></div>
+          <div class="links">
+            <a href="https://procloudkim.github.io/weekend-places-codex/" target="_blank" rel="noopener">새 창 ↗</a>
+            <a href="https://github.com/procloudkim/weekend-places-codex" target="_blank" rel="noopener">저장소 ↗</a>
+          </div>
+        </header>
+        <iframe title="Codex가 만든 주말 어디갈까 앱" sandbox="allow-scripts" loading="lazy"
+          data-src="https://procloudkim.github.io/weekend-places-codex/"></iframe>
+      </article>
+    </div>
+  </div>
+
+  <section class="compare" aria-labelledby="cmp-h">
+    <h2 id="cmp-h">무엇이 달랐나</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">실습</th><th scope="col">Claude</th><th scope="col">Codex</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 작업 이력</th><td>TODO</td><td>TODO</td></tr>
+        <tr><th scope="row">2 저장소</th><td>커밋 2개 공개 저장소에 올림, 내려받은 사본과 이력 같음</td><td>커밋 2개 공개 저장소에 올림, 내려받은 사본과 이력 같음</td></tr>
+        <tr><th scope="row">3 공개 주소</th><td>TODO</td><td>TODO</td></tr>
+        <tr><th scope="row">4 이슈</th><td>TODO</td><td>TODO</td></tr>
+        <tr><th scope="row">5 브랜치·PR</th><td>TODO</td><td>TODO</td></tr>
+        <tr><th scope="row">7 자동 검사</th><td>TODO</td><td>TODO</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+<footer>교재: 「바이브 코딩의 빈칸」 실습 · 두 앱은 각 저장소의 GitHub Pages를 그대로 띄웁니다.</footer>
+
+<script>
+const panes = document.getElementById('panes');
+const sep = panes.querySelector('.sep');
+const vt = f => document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(f) : f();
+const load = p => { const f = p.querySelector('iframe[data-src]'); if (f) { f.src = f.dataset.src; f.removeAttribute('data-src'); } };
+
+// 넓은 화면: 반반·한쪽만 버튼 (WCAG 2.5.7 드래그 대안)
+document.querySelectorAll('[data-layout]').forEach(b => b.onclick = () => vt(() => {
+  panes.classList.remove('only-left', 'only-right');
+  if (b.dataset.layout !== 'both') panes.classList.add(b.dataset.layout);
+  else setSplit(50);
+  document.querySelectorAll('[data-layout]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  panes.querySelectorAll('.pane').forEach(load);
+}));
+
+// 분할선: 드래그 + 화살표·Home·End
+function setSplit(v) {
+  v = Math.min(80, Math.max(20, Math.round(v)));
+  panes.style.setProperty('--split', v + '%');
+  sep.setAttribute('aria-valuenow', v);
+}
+sep.onpointerdown = e => {
+  sep.setPointerCapture(e.pointerId); document.body.classList.add('dragging');
+  sep.onpointermove = m => { const r = panes.getBoundingClientRect(); setSplit((m.clientX - r.left) / r.width * 100); };
+  sep.onpointerup = () => { sep.onpointermove = null; document.body.classList.remove('dragging'); };
+};
+sep.onkeydown = e => {
+  const v = +sep.getAttribute('aria-valuenow');
+  const next = { ArrowLeft: v - 5, ArrowRight: v + 5, Home: 20, End: 80 }[e.key];
+  if (next !== undefined) { e.preventDefault(); setSplit(next); }
+};
+
+// 좁은 화면: 탭 (수동 활성화, 처음 열 때 iframe 불러오기)
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const narrow = matchMedia('(max-width: 50rem)');
+function select(t) {
+  vt(() => tabs.forEach(o => {
+    const on = o === t, p = document.getElementById(o.getAttribute('aria-controls'));
+    o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1;
+    p.hidden = narrow.matches && !on; if (on) load(p);
+  }));
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => select(t);
+  t.onkeydown = e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); tabs[(i + d + tabs.length) % tabs.length].focus(); }
+  };
+});
+function sync() {
+  if (narrow.matches) select(tabs.find(t => t.getAttribute('aria-selected') === 'true'));
+  else panes.querySelectorAll('.pane').forEach(p => { p.hidden = false; load(p); });
+}
+narrow.onchange = sync; sync();
+</script>
+</body>
+</html>
